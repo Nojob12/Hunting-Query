@@ -44,7 +44,9 @@ DeviceProcessEvents
 
 - **概要**: 分割して圧縮ファイルを作成し、情報窃取を発見する
 - **条件**: 以下の分割アーカイブ形式のファイルを3つ以上作成しているプロセス
-  - `.7z.001 / .7z.002 / .001 / .002 .zip.001 / .zip.002 / .z01 / .z02 .part1.rar / .part2.rar / .part01.rar / .part02.rar / .r00 / .r01 / .r02`
+  - 7z: `.7z.001` / `.7z.002` / `.001` / `.002`
+  - zip: `.zip.001` / `.zip.002` / `.z01` / `.z02`
+  - rar: `.part1.rar` / `.part2.rar` / `.part01.rar` / `.part02.rar` / `.r00` / `.r01` / `.r02`
 - **MITRE**: T1560.001 (Archive via Utility), T1030 (Data Transfer Size Limits)
 - **Table**: DeviceFileEvents
 
