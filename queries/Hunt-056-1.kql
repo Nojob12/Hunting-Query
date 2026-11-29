@@ -1,0 +1,31 @@
+// =============================================================================
+// Hunt-056 クエリ1: Data Staging via Split Archive (Command Line)
+// 概要   : 圧縮ファイル作成による情報窃取を発見する
+// 条件   : コマンドラインに以下のいずれかを含む
+//          7z.exe a -v, 7za.exe a -v, 7zz.exe a -v, rar.exe a -v,
+//          WinRAR.exe a -v, zip.exe -s, split.exe -b
+// MITRE  : T1560.001 (Archive via Utility), T1030 (Data Transfer Size Limits)
+// Table  : DeviceProcessEvents
+// 備考   : "-v" は分割ボリュームサイズ指定 (例: -v100m)。オプション順序の差異も考慮し
+//          正規表現で判定している
+// =============================================================================
+let lookback = 30d;
+DeviceProcessEvents
+| where Timestamp > ago(lookback)
+| where FileName in~ ("7z.exe", "7za.exe", "7zz.exe", "rar.exe", "winrar.exe", "zip.exe", "split.exe")
+     or ProcessCommandLine has_any ("7z", "rar", "zip", "split")
+| extend Cmd = tolower(ProcessCommandLine)
+| extend MatchedIndicator = case(
+    Cmd matches regex @"\b7z(\.exe)?""?\s+a\s.*-v\d",    "7z.exe a -v",
+    Cmd matches regex @"\b7za(\.exe)?""?\s+a\s.*-v\d",   "7za.exe a -v",
+    Cmd matches regex @"\b7zz(\.exe)?""?\s+a\s.*-v\d",   "7zz.exe a -v",
+    Cmd matches regex @"\bwinrar(\.exe)?""?\s+a\s.*-v",  "WinRAR.exe a -v",
+    Cmd matches regex @"\brar(\.exe)?""?\s+a\s.*-v",     "rar.exe a -v",
+    Cmd matches regex @"\bzip(\.exe)?""?\s.*-s\s*\d",    "zip.exe -s",
+    Cmd matches regex @"\bsplit(\.exe)?""?\s.*-b",       "split.exe -b",
+    "")
+| where isnotempty(MatchedIndicator)
+| project Timestamp, DeviceName, DeviceId, AccountDomain, AccountName,
+          MatchedIndicator, FileName, FolderPath, ProcessCommandLine,
+          InitiatingProcessFileName, InitiatingProcessCommandLine, ReportId
+| order by Timestamp desc
