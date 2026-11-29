@@ -23,7 +23,7 @@
 
 ```kql
 let StartTime = datetime(2026-11-01 00:00:00);   // UTC
-let EndTime   = datetime(2026-11-07 23:59:59.9999999);   // UTC (23:59:59台を含む)
+let EndTime   = datetime(2026-11-07 23:59:59);   // UTC
 let window     = 5m;   // 判定ウィンドウ
 let threshold  = 3;    // 種類数のしきい値
 let ReconCmds =

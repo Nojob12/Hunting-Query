@@ -20,7 +20,7 @@
 
 ```kql
 let StartTime = datetime(2026-11-01 00:00:00);   // UTC
-let EndTime   = datetime(2026-11-07 23:59:59.9999999);   // UTC (23:59:59台を含む)
+let EndTime   = datetime(2026-11-07 23:59:59);   // UTC
 DeviceProcessEvents
 | where Timestamp between (StartTime .. EndTime)
 | where FileName in~ ("7z.exe", "7za.exe", "7zz.exe", "rar.exe", "winrar.exe", "zip.exe", "split.exe")
@@ -57,7 +57,7 @@ DeviceProcessEvents
 
 ```kql
 let StartTime = datetime(2026-11-01 00:00:00);   // UTC
-let EndTime   = datetime(2026-11-07 23:59:59.9999999);   // UTC (23:59:59台を含む)
+let EndTime   = datetime(2026-11-07 23:59:59);   // UTC
 let threshold = 3;
 DeviceFileEvents
 | where Timestamp between (StartTime .. EndTime)

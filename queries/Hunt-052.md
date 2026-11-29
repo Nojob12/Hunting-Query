@@ -24,7 +24,7 @@
 
 ```kql
 let StartTime = datetime(2026-11-01 00:00:00);   // UTC
-let EndTime   = datetime(2026-11-07 23:59:59.9999999);   // UTC (23:59:59台を含む)
+let EndTime   = datetime(2026-11-07 23:59:59);   // UTC
 DeviceProcessEvents
 | where Timestamp between (StartTime .. EndTime)
 | where ProcessCommandLine has_any ("Enter-PSSession", "New-PSSession", "Invoke-Command",
@@ -67,7 +67,7 @@ DeviceProcessEvents
 
 ```kql
 let StartTime = datetime(2026-11-01 00:00:00);   // UTC
-let EndTime   = datetime(2026-11-07 23:59:59.9999999);   // UTC (23:59:59台を含む)
+let EndTime   = datetime(2026-11-07 23:59:59);   // UTC
 let ParentProcs = dynamic(["wsmprovhost.exe", "wmiprvse.exe"]);
 let ChildProcs  = dynamic(["cmd.exe", "powershell.exe", "pwsh.exe", "net.exe", "whoami.exe",
                            "sc.exe", "schtasks.exe", "rundll32.exe", "certutil.exe"]);
