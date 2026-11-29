@@ -16,17 +16,19 @@
   - `nslookup`
   - `Resolve-DnsName`
 - **MITRE**: T1016, T1018, T1049, T1135
+- **期間**: 2026/11/01 00:00:00 〜 2026/11/07 23:59:59 (UTC)
 - **Table**: DeviceProcessEvents
 
 ### クエリ
 
 ```kql
-let lookback   = 7d;
+let StartTime = datetime(2026-11-01 00:00:00);   // UTC
+let EndTime   = datetime(2026-11-07 23:59:59.9999999);   // UTC (23:59:59台を含む)
 let window     = 5m;   // 判定ウィンドウ
 let threshold  = 3;    // 種類数のしきい値
 let ReconCmds =
     DeviceProcessEvents
-    | where Timestamp > ago(lookback)
+    | where Timestamp between (StartTime .. EndTime)
     | where FileName in~ ("ipconfig.exe", "route.exe", "nbtstat.exe", "netstat.exe",
                           "arp.exe", "ping.exe", "tracert.exe", "net.exe", "net1.exe",
                           "nslookup.exe", "powershell.exe", "pwsh.exe", "powershell_ise.exe")

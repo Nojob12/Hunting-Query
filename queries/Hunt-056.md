@@ -12,15 +12,17 @@
   - `zip.exe -s`
   - `split.exe -b`
 - **MITRE**: T1560.001 (Archive via Utility), T1030 (Data Transfer Size Limits)
+- **期間**: 2026/11/01 00:00:00 〜 2026/11/07 23:59:59 (UTC)
 - **Table**: DeviceProcessEvents
 - **備考**: "-v" は分割ボリュームサイズ指定 (例: -v100m)。オプション順序の差異も考慮し正規表現で判定している
 
 ### KQL
 
 ```kql
-let lookback = 30d;
+let StartTime = datetime(2026-11-01 00:00:00);   // UTC
+let EndTime   = datetime(2026-11-07 23:59:59.9999999);   // UTC (23:59:59台を含む)
 DeviceProcessEvents
-| where Timestamp > ago(lookback)
+| where Timestamp between (StartTime .. EndTime)
 | where FileName in~ ("7z.exe", "7za.exe", "7zz.exe", "rar.exe", "winrar.exe", "zip.exe", "split.exe")
      or ProcessCommandLine has_any ("7z", "rar", "zip", "split")
 | extend Cmd = tolower(ProcessCommandLine)
@@ -48,15 +50,17 @@ DeviceProcessEvents
   - zip: `.zip.001` / `.zip.002` / `.z01` / `.z02`
   - rar: `.part1.rar` / `.part2.rar` / `.part01.rar` / `.part02.rar` / `.r00` / `.r01` / `.r02`
 - **MITRE**: T1560.001 (Archive via Utility), T1030 (Data Transfer Size Limits)
+- **期間**: 2026/11/01 00:00:00 〜 2026/11/07 23:59:59 (UTC)
 - **Table**: DeviceFileEvents
 
 ### KQL
 
 ```kql
-let lookback  = 30d;
+let StartTime = datetime(2026-11-01 00:00:00);   // UTC
+let EndTime   = datetime(2026-11-07 23:59:59.9999999);   // UTC (23:59:59台を含む)
 let threshold = 3;
 DeviceFileEvents
-| where Timestamp > ago(lookback)
+| where Timestamp between (StartTime .. EndTime)
 | where ActionType in ("FileCreated", "FileRenamed")
 | extend FileNameLower = tolower(FileName)
 | extend SplitType = case(

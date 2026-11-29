@@ -16,15 +16,17 @@
   - `wmic /node`
   - `process call create`
 - **MITRE**: T1021.006 (Windows Remote Management), T1047 (WMI)
+- **期間**: 2026/11/01 00:00:00 〜 2026/11/07 23:59:59 (UTC)
 - **Table**: DeviceProcessEvents
 - **備考**: "-ComputerName" / "-Session" 単体は正規の管理スクリプトでも多用されるため、ノイズが多い場合は除外条件(管理サーバ・運用アカウント等)を追加すること
 
 ### KQL
 
 ```kql
-let lookback = 7d;
+let StartTime = datetime(2026-11-01 00:00:00);   // UTC
+let EndTime   = datetime(2026-11-07 23:59:59.9999999);   // UTC (23:59:59台を含む)
 DeviceProcessEvents
-| where Timestamp > ago(lookback)
+| where Timestamp between (StartTime .. EndTime)
 | where ProcessCommandLine has_any ("Enter-PSSession", "New-PSSession", "Invoke-Command",
                                     "PSSession", "-ComputerName", "-Session",
                                     "New-CimSession", "wmic", "call create", "Invoke-CimMethod")
@@ -58,17 +60,19 @@ DeviceProcessEvents
     - `cmd.exe` / `powershell.exe` / `pwsh.exe` / `net.exe` / `whoami.exe`
     - `sc.exe` / `schtasks.exe` / `rundll32.exe` / `certutil.exe`
 - **MITRE**: T1021.006 (Windows Remote Management), T1047 (WMI)
+- **期間**: 2026/11/01 00:00:00 〜 2026/11/07 23:59:59 (UTC)
 - **Table**: DeviceProcessEvents
 
 ### KQL
 
 ```kql
-let lookback = 7d;
+let StartTime = datetime(2026-11-01 00:00:00);   // UTC
+let EndTime   = datetime(2026-11-07 23:59:59.9999999);   // UTC (23:59:59台を含む)
 let ParentProcs = dynamic(["wsmprovhost.exe", "wmiprvse.exe"]);
 let ChildProcs  = dynamic(["cmd.exe", "powershell.exe", "pwsh.exe", "net.exe", "whoami.exe",
                            "sc.exe", "schtasks.exe", "rundll32.exe", "certutil.exe"]);
 DeviceProcessEvents
-| where Timestamp > ago(lookback)
+| where Timestamp between (StartTime .. EndTime)
 | where InitiatingProcessFileName in~ (ParentProcs)
 | where FileName in~ (ChildProcs)
 | extend RemoteMethod = iff(InitiatingProcessFileName =~ "wsmprovhost.exe", "WinRM/PSRemoting", "WMI")
