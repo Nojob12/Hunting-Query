@@ -1,13 +1,26 @@
-// =============================================================================
-// Hunt-029: Consecutive Discovery / Administrative Commands
-// 概要   : 管理系(探索系)コマンドを連続して実行しているホストを発見する
-// 条件   : 以下のコマンド+オプションのうち、5分以内に3種類以上を実行している
-//          ipconfig /all, route print, nbtstat -n, netstat -ano, arp -a,
-//          ping HOST, tracert HOST, net view, net view \\HOST,
-//          nbtstat -a HOST, nbtstat -A IP, nslookup, Resolve-DnsName
-// MITRE  : T1016, T1018, T1049, T1135
-// Table  : DeviceProcessEvents
-// =============================================================================
+# Hunt-029: Consecutive Discovery / Administrative Commands
+
+- **概要**: 管理系(探索系)コマンドを連続して実行しているホストを発見する
+- **条件**: 以下のコマンド+オプションのうち、5分以内に3種類以上を実行している
+  - `ipconfig /all`
+  - `route print`
+  - `nbtstat -n`
+  - `netstat -ano`
+  - `arp -a`
+  - `ping HOST`
+  - `tracert HOST`
+  - `net view`
+  - `net view \\HOST`
+  - `nbtstat -a HOST`
+  - `nbtstat -A IP`
+  - `nslookup`
+  - `Resolve-DnsName`
+- **MITRE**: T1016, T1018, T1049, T1135
+- **Table**: DeviceProcessEvents
+
+### クエリ
+
+```kql
 let lookback   = 7d;
 let window     = 5m;   // 判定ウィンドウ
 let threshold  = 3;    // 種類数のしきい値
@@ -54,3 +67,4 @@ ReconCmds
 | summarize arg_max(CmdTypeCount, *) by DeviceId, DeviceName, Burst = bin(WindowStart, window)
 | project-away Burst
 | order by CmdTypeCount desc, WindowStart desc
+```
