@@ -22,8 +22,9 @@ let IpHosts = DeviceNetworkEvents
     | where LocalIP in (RemoteIPs)
     | summarize Hits = count() by LocalIP, DeviceId, DeviceName
     | sort by Hits desc
+    | extend HostHits = strcat(DeviceName, "(", Hits, ")")
     | summarize RemoteIpHostCount = dcount(DeviceId),
-                RemoteIpHosts = make_list(bag_pack("DeviceName", DeviceName, "DeviceId", DeviceId, "Hits", Hits))
+                RemoteIpHosts = strcat_array(make_list(HostHits), ", ")
         by LocalIP;
 Logons
 | join kind=leftouter IpHosts on $left.RemoteIP == $right.LocalIP
@@ -36,5 +37,5 @@ Logons
 
 ## 補足
 
-- `RemoteIpHosts` は `{DeviceName, DeviceId, Hits}` の配列。ヒット数は検索期間中の `DeviceNetworkEvents` で、そのIPを `LocalIP` として記録した件数。
+- `RemoteIpHosts` は `HOST-A(120), HOST-B(3)` のように「ホスト名(ヒット数)」をカンマ区切りで連結した文字列。ヒット数は検索期間中の `DeviceNetworkEvents` で、そのIPを `LocalIP` として記録した件数。
 - `RemoteIP` が `::ffff:10.0.0.1` のような IPv4-mapped 形式で入る場合は一致しないため、必要に応じて `replace_string(RemoteIP, "::ffff:", "")` で正規化する。
